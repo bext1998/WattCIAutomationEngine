@@ -30,6 +30,10 @@ jobs:
         shell: pwsh
         run: go test ./...
 
+      - name: govulncheck
+        shell: pwsh
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
       - name: Installer tests (Windows PowerShell 5.1)
         shell: powershell
         run: |
