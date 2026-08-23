@@ -32,6 +32,8 @@ jobs:
 
       - name: govulncheck
         shell: pwsh
+        env:
+          GOTOOLCHAIN: auto
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
       - name: Installer tests (Windows PowerShell 5.1)
