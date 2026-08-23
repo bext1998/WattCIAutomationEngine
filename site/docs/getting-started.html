@@ -16,6 +16,6 @@ pipelines:
         exec: go
         args: ["test", "./..."]</code></pre></div>
 <h2 id="check">3. 先檢查，再執行</h2><p><code>watt check</code> 只驗證 YAML 結構與欄位規則，不會啟動任何 step。加上 <code>--env</code> 後，Watt 也會確認 pipeline 使用的 command 與 shell 是否可在 <code>PATH</code> 找到。</p><div class="code-block"><div class="code-block-header"><span>PowerShell</span><button class="copy-button" data-copy type="button">複製</button></div><pre><code>watt check --env
-watt run</code></pre></div><p>執行成功後，Watt 會在專案的 <code>.watt/result.json</code> 寫入結果。需要挑選其他具名 pipeline 時，使用 <code>watt run &lt;名稱&gt;</code>。</p><div class="callout">提示：<code>watt check</code> 不會寫入 result.json；只有通過載入與靜態驗證後的 <code>watt run</code> 才會盡力產生結果檔。</div>
+watt run</code></pre></div><p>執行成功後，Watt 會在專案的 <code>.watt/result.json</code> 寫入結果。需要挑選其他具名 pipeline 時，使用 <code>watt run &lt;名稱&gt;</code>。</p><div class="callout">提示：<code>watt check</code> 不會寫入 result.json；只有通過載入與靜態驗證後的 <code>watt run</code> 才會產生結果檔（不保證寫入一定成功，寫入失敗時會以結束碼 5 回報）。</div>
 <h2 id="next">下一步</h2><p>繼續閱讀 <a href="pipeline-authoring.html">watt.yaml Pipeline 撰寫手冊</a>，加入更多 steps、工作目錄或專案專屬環境變數。</p></main>
 <nav class="toc" aria-label="本頁目錄"><p>本頁內容</p><a href="#install">安裝 Watt</a><a href="#create">建立 pipeline</a><a href="#check">檢查與執行</a><a href="#next">下一步</a></nav></div></body></html>

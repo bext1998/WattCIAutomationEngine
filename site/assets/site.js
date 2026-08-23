@@ -32,6 +32,9 @@ function startTerminal() {
 
   // 把範本文字拆成一連串「指令 + 對應輸出」的步驟，讓提示字元、打字、
   // 執行停頓、輸出可以分開控制節奏，而不是整段文字一路打字機下去。
+  // 注意：解析假設範本首行就是 prompt 開頭，且輸出行內容不會恰好像
+  // prompt 前經；若之後改動範本文案，前導文字會被靜默丟棄、prompt
+  // 拼誤判，需同步調整這裡的解析邏輯。
   const steps = template.split('\n').reduce((acc, line) => {
     if (line.startsWith(PROMPT)) {
       acc.push({ command: line.slice(PROMPT.length), output: [] });
@@ -69,6 +72,9 @@ function startTerminal() {
   }
 
   async function loop() {
+    // 播放循環不會因終端機捲出視窗而暫停；目前動畫很短、且只在進入
+    // 可視範圍後啟動一次，若之後拉長動畫，可考慮改用 IntersectionObserver
+    // 在離開視窗時暫停。
     for (;;) {
       await playOnce();
       await sleep(5000);
