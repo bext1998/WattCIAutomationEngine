@@ -2,7 +2,7 @@
 
 Watt 是 Windows-first、local-first 的確定性 Pipeline 執行與驗證引擎。它讓人類與 coding agent 能在本機執行 test、build、package，並產出可供程式解析的驗證結果。
 
-Watt 的核心定位是「消費者 → Watt」：Watt 不認知 coding agent、看板、任務系統或呼叫它的人，只負責載入、驗證、依序執行 pipeline，並回傳明確結果。
+Watt 的核心定位是「消費者 → Watt」：Watt 不認知看板、任務系統或呼叫它的人，只負責載入、驗證、依序執行 pipeline，並回傳明確結果。
 
 ## 目前狀態
 
@@ -136,7 +136,7 @@ cmd/watt → internal/orchestrator → internal/pipeline
 - `internal/proc`：Windows Job Object 綁定、process tree 終止與 cancellation 確認（已實作）
 - `internal/result`：Result 組裝、序列化與寫入（已實作）
 
-模組依賴只能由上而下，Watt 不得反向依賴 Taylor 或其他上層消費者。
+模組依賴只能由上而下，Watt 不得反向依賴其他上層消費者。
 
 ## 開發 Watt 本身
 

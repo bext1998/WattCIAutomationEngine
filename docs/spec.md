@@ -5,7 +5,7 @@
 **日期**：2026-08-20
 **適用對象**：實作 AI 代理（Codex / Claude Code / opencode / Cursor）、規格審查者
 **技術環境**：Go 1.24.x、static build、zero CGO、Windows-first（amd64）
-**前置文件**：[未提供] — Taylor spec 中的 gate 整合章節尚未撰寫，本文件不得反向依賴之
+**前置文件**：[未提供] — 上層消費者的 gate 整合章節尚未撰寫，本文件不得反向依賴之
 
 ---
 
@@ -14,7 +14,7 @@
 | # | 假設內容 | 影響範圍 | 確認狀態 |
 |---|---|---|---|
 | A-1 | Pipeline 定義檔採 YAML，路徑預設 `watt.yaml`（repo root） | CLI、Loader、`pipeline`、`orchestrator`（repo root 解析）、測試 fixture | 待確認 |
-| A-2 | Result 輸出預設路徑為 `.watt/result.json`（相對於 repo root） | Result Writer、`orchestrator`（寫入失敗處理）、CLI（讀取）、Taylor 整合、§13 驗收 | 待確認 |
+| A-2 | Result 輸出預設路徑為 `.watt/result.json`（相對於 repo root） | Result Writer、`orchestrator`（寫入失敗處理）、CLI（讀取）、外部整合、§13 驗收 | 待確認 |
 | A-3 | MVP 僅支援 `windows/amd64`；不產出 linux/darwin binary | Build、CI、`proc`、測試、發佈、AC-10 | 待確認 |
 | A-4 | 單一 pipeline 檔可含多個具名 pipeline；`watt run` 不帶參數時執行名為 `default` 者 | CLI、`pipeline`（選取邏輯）、`result`（`pipeline` 欄位）、§13 驗收 | 待確認 |
 | A-5 | MVP 不含 log 檔持久化，stdout/stderr 即時透傳至終端，result.json 僅存摘要與尾段輸出；寫入 result 前須依 R-4／R-8 redaction 已知環境變數值 | Runner、Result、`env`（redaction）、AC-7 安全測試 | 待確認 |
@@ -49,11 +49,9 @@ Watt 是 Windows-first、local-first 的**確定性 Pipeline 執行與驗證引�
 Coding Agent ──────┤
 （透過 Skill）      │
                    │
-Taylor（未來）──────┘
-（透過外掛程式）
 ```
 
-**Watt 對上述任何消費者皆無認知。** Watt 不知道 Taylor 存在，不知道看板、卡片或任務狀態，不知道呼叫它的是人還是代理。所有整合皆由消費者端自行完成，方向恆為「消費者 → Watt」。
+**Watt 對上述任何消費者皆無認知。** Watt 不知道看板、卡片或任務狀態，不知道呼叫它的是人還是代理。所有整合皆由消費者端自行完成，方向恆為「消費者 → Watt」。
 
 ### 1.3 名詞定義
 
@@ -88,7 +86,7 @@ Taylor（未來）──────┘
 - **NG-5**：不做 remote runner、分散式 runner、artifact server、secret management platform。
 - **NG-6**：不做大型 plugin system。
 - **NG-7**：不提供 runtime。專案需要什麼 runtime，由專案本身負責。
-- **NG-8**：不感知任何上層消費者（Taylor、看板、任務系統）。
+- **NG-8**：不感知任何上層消費者（看板、任務系統或其他工具）。
 - **NG-9**：不保證外部 command、網路存取、時間或專案本身的執行結果具有確定性（見 §8.2 確定性邊界）。
 
 ---
@@ -133,7 +131,7 @@ Taylor（未來）──────┘
 **情境 4：外部程式作為 gate 消費者**
 
 ```
-使用者：外部程式（例：未來 Taylor 外掛）
+使用者：外部程式
 前置狀態：Watt 已安裝且 pipeline 已存在
 動作：以 subprocess 呼叫 `watt run <pipeline>`，取 exit code 並讀 result.json
 預期結果：依 exit code 分流，依 result.json 的 semantic fields 判定通過與否。
@@ -464,14 +462,14 @@ Watt 之「確定性」為**有界宣稱**，實作與文件皆不得誇大：
 
 **優點**：
 - 單一事實來源，人類看到的與機器判定的是同一次執行
-- Taylor 整合時無需修改 Watt 核心，只需在消費端寫外掛
+- 外部整合時無需修改 Watt 核心，只需在消費端完成整合
 - 契約層在 MVP 即凍結，後期成本趨近於零
 
 **缺點 / 限制**：
 - MVP 範圍略大於純備援 CI
 - Result schema 一旦凍結，早期設計失誤的修正成本較高
 
-### 方案 B：先做備援 CI，Taylor 整合時再補 machine output
+### 方案 B：先做備援 CI，需要時再補 machine output
 
 **做法**：MVP 只求人類可用，JSON 輸出降為 Should，待實際整合時再定義。
 
@@ -635,7 +633,7 @@ if strings.Contains(stdout, "FAIL") { ... }
 > **Phase 1 不得實作以下 Phase 2 功能**，即使技術上可行、即使對話中曾被提及：
 
 - GUI（任何形式）
-- Taylor 外掛或任何 Taylor 專用整合程式碼
+- 任何上層消費者專用的外掛或整合程式碼
 - 平行 step 執行
 - Docker / VM / sandbox runner
 - Remote / 分散式 runner
@@ -647,7 +645,7 @@ if strings.Contains(stdout, "FAIL") { ... }
 
 **預留擴充點說明**：`result` 模組的 schema 版本機制與 `runner` 的 step 介面已預留擴充空間，但 Phase 1 不得填入任何上述功能之實作邏輯，亦不得為其預先建立空模組或空介面。
 
-**跨專案邊界**：Watt 不得 import 任何 Taylor 或 Brunel 的程式碼或資料格式。`proc` 模組若參考 Brunel 的 Job Object 做法，應為獨立實作，不建立編譯期依賴。
+**跨專案邊界**：Watt 不得 import 其他專案或 Brunel 的程式碼或資料格式。`proc` 模組若參考 Brunel 的 Job Object 做法，應為獨立實作，不建立編譯期依賴。
 
 ---
 

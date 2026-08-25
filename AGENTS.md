@@ -4,7 +4,7 @@
 
 Watt 是 Windows-first、local-first 的確定性 Pipeline 執行與驗證引擎。Phase 1 以 Go 1.24.x 實作，目標產物為單一 `watt.exe`，static build、`CGO_ENABLED=0`，僅支援 `windows/amd64`。
 
-Watt 只負責載入、驗證與依序執行 pipeline，並產出機器可解析的結果。不得讓核心認知 Taylor、看板、coding agent 或其他上層消費者；整合方向永遠是「消費者 → Watt」。Watt 不提供也不得宣稱提供 sandbox、filesystem isolation、secret store、remote runner 或 GitHub Actions 相容層。
+Watt 只負責載入、驗證與依序執行 pipeline，並產出機器可解析的結果。不得讓核心認知看板、coding agent 或其他上層消費者；整合方向永遠是「消費者 → Watt」。Watt 不提供也不得宣稱提供 sandbox、filesystem isolation、secret store、remote runner 或 GitHub Actions 相容層。
 
 ## 開始工作前
 
@@ -18,7 +18,7 @@ Watt 只負責載入、驗證與依序執行 pipeline，並產出機器可解析
 - `docs/spec.md` 是功能、架構與驗收標準的唯一權威來源；`DECISIONS.md` 是有效重大決策索引；`PROJECT_BRIEF.md`／`MAZE_PROJECT.md` 僅提供專案背景與工作流定位，不得當作規格依據。
 - `docs/spec.md` §7 全部標記為 `[FROZEN]`：Pipeline 資料模型、Result Schema、Exit Code Contract、Process 管理契約不得自行增刪欄位、改名、改值或改變語意；任何變更都必須走 spec revision 並取得使用者確認。
 - Phase 1 僅實作 §5.1 Must Have。Should Have 只有在任務明確要求時實作；Could Have、Won't Have 與 §14 列出的 Phase 2 功能不得預作空模組、介面、設定或擴充點。
-- 模組依賴只能由上而下（`cmd/watt → orchestrator → pipeline/runner/result`；`runner → proc/env`），禁止循環依賴、只轉送的抽象層、對 Taylor 或 Brunel 的編譯期依賴；細節見 `docs/spec.md` §6。
+- 模組依賴只能由上而下（`cmd/watt → orchestrator → pipeline/runner/result`；`runner → proc/env`），禁止循環依賴、只轉送的抽象層、對其他專案或 Brunel 的編譯期依賴；細節見 `docs/spec.md` §6。
 - Pipeline 權限模式：**Authoring**（只有任務明確要求建立或修改 pipeline 定義時才可編輯 `watt.yaml` 等定義檔，完成後僅執行 `watt check`，未經人類審核不得當作正式 validation gate）；**Execution**（執行既有 `watt run`、讀 result 並修正專案程式碼時，禁止修改任何 pipeline 定義檔；pipeline 無效就回報設定問題，不得為了讓驗證通過而改考卷）。
 - Result 中不得包含任何環境變數值；diagnostic fields 不得用於 verdict、cache key、result hash 或等價比較；細節見 `docs/spec.md` §7.2 與 [`docs/agent-rules/result-env.md`](docs/agent-rules/result-env.md)。
 - 只完成當前任務與驗收條件所需的最小完整變更；不順手重構、改名、格式化或修理無關問題。優先使用 Go 標準庫與既有依賴；新增依賴或升級／引入新主要框架須有明確需求。

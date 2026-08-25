@@ -48,7 +48,7 @@ Watt 解決兩個相鄰但不同的問題：
 
 - 單一 `watt.exe`，static build，zero CGO，不依賴 Node.js / Python 或任何額外 runtime。
 - 不提供 Docker / VM / sandbox runner，不提供 filesystem 隔離；Watt 不宣稱任何 sandbox 能力（NG-4）。
-- Watt 對任何上層消費者（人類、coding agent、未來的 Taylor）皆無認知，整合方向恆為「消費者 → Watt」。
+- Watt 對任何上層消費者（人類、coding agent 或其他工具）皆無認知，整合方向恆為「消費者 → Watt」。
 - spec.md §7 標記 `[FROZEN]` 的介面契約（Pipeline 資料模型、Result Schema、Exit Code Contract、Process 管理契約）未經 spec revision 不得修改。
 - spec.md §0 仍保留待確認的假設欄位；實作須以 v1.3 與 §7 `[FROZEN]` 契約為準，不得自行改寫 R-8 或 A-10 的既定語意。
 
